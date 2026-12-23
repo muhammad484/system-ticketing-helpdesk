@@ -96,6 +96,7 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 | name | Varchar (100) |  |
 | email | Varchar (100) |  |
 | password | Varchar (255) |  |
+| remember\_token | Varchar (100, Nullable) | Token fitur "ingat saya" bawaan Laravel |
 | role\_id | Int (FK) |  |
 | department\_id | Int (FK) |  |
 | created\_at | Timestamp  |  |
@@ -121,7 +122,7 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 | User\_id | Bigint (FK) |  |
 | Assigned\_id | Bigint (FK, Nullable) |  |
 | Category\_id | Int (FK) |  |
-| Subject | Varchar (100) |  |
+| Subject | Varchar (200) | Sesuai FR-03 (maks. 200 karakter) |
 | Description | Text |  |
 | Priority\_id | Int (FK) |  |
 | Status\_id | Int (FK) |  |
@@ -193,6 +194,20 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 
    
 
+10. Tabel Notifications
+
+| Kolom | Tipe Data | Keterangan |
+| ----- | ----- | ----- |
+| Id\_notification | Bigint (PK) |  |
+| User\_id | Bigint (FK) | Penerima notifikasi |
+| Ticket\_id | Bigint (FK) | Tiket terkait |
+| Type | Varchar (50) | assigned / new\_comment / status\_changed |
+| Message | Varchar (255) | Teks yang ditampilkan di panel lonceng |
+| Read\_at | Timestamp (Nullable) | Kosong \= belum dibaca |
+| Created\_at | Timestamp |  |
+
+   
+
 7. Daftar Halaman Utama (Sitemap UI)  
 1. /login : halaman masuk (form login) bersih dilengkapi dengan tombol demo login untuk mengganti peran.  
 2. /dashboard : (halaman utama) menampilkan ringkasan statistik, grafik distribusi katagori (admin/teknisi), serta daftar 5 tiket terbaru yang membutuhkan perhatian segera.  
@@ -200,7 +215,9 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 4. /tickets/create : form untuk membuat tiket baru dengan priview gambar sebelum diunggah.  
 5. /tickets/{ticket\_code} : detail tiket dengan layout 2 kolom, kolom kiri berisi informasi detail kendala dan kolom diskusi, sedangkan kolom kanan berisi panel kontrol status, penugasan teknisi, informasi SLA/durasi, dan riwayat log.  
 6. /report : merupakan laporan hasil ringkasan dengan filter tanggal serta tombol export PDF.  
-7. /master/users, /master/department & /master/categories : manajemen data master khusus admin untuk CRUD akun user, data department dan kategori gangguan.  
+7. /master/users, /master/departments & /master/categories : manajemen data master khusus admin untuk CRUD akun user, data department dan kategori gangguan.  
+8. /master/roles & /master/statuses : manajemen data master tambahan khusus admin untuk CRUD role dan status tiket.  
+9. /settings : halaman pengaturan akun untuk semua role (ubah profil dan ganti password milik sendiri).  
 8. Rencana Pengerjaan Bertahap  
 1. Fase 1: Fondasi & Autentikasi (Hari 1–2): Setup proyek, konfigurasi database dan migrasi tabel, sistem login multi-role, serta tombol akun demo otomatis.  
 2. Fase 2: Siklus Utama Tiket (Hari 3–5): Pembuatan tiket dengan upload lampiran, generator kode tiket otomatis, halaman daftar tiket dengan filter DataTables, serta alur perubahan status.  
