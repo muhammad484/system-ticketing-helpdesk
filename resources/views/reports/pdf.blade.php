@@ -58,7 +58,7 @@
 <body>
     <div class="header">
         <h2>Tolong Aku - IT Helpdesk</h2>
-        <p>Laporan Rekap Tiket Selesai ({{ $type === 'daily' ? 'Harian' : 'Bulanan' }})</p>
+        <p>Laporan Rekap Tiket Selesai (Resolved/Closed)</p>
         <p>Periode: {{ $periodLabel }}</p>
     </div>
 

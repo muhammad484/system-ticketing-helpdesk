@@ -30,17 +30,16 @@ Route::prefix('reports')->name('reports.')->group(function () {
     Route::view('/', 'reports.index')->name('index');
 
     Route::get('/export-pdf', function (Request $request) {
-        $type = $request->get('type', 'monthly');
-        $periodLabel = $type === 'daily'
-            ? \Carbon\Carbon::parse($request->get('date', date('Y-m-d')))->translatedFormat('d F Y')
-            : \Carbon\Carbon::parse($request->get('date', date('Y-m')) . '-01')->translatedFormat('F Y');
+        $start = \Carbon\Carbon::parse($request->get('start', date('Y-m-01')));
+        $end = \Carbon\Carbon::parse($request->get('end', date('Y-m-d')));
+        $periodLabel = $start->translatedFormat('d F Y') . ' - ' . $end->translatedFormat('d F Y');
 
         $completedTickets = [
-            ['code' => 'TKT-20250219-0004', 'title' => 'Perbaikan PC Lab 2', 'category' => 'Hardware', 'priority' => 'Urgent', 'technician' => 'Budi Santoso', 'finished_at' => '2025-02-19 13:45', 'duration' => '2j 10m'],
-            ['code' => 'TKT-20250218-0002', 'title' => 'Install Ulang Windows', 'category' => 'Software', 'priority' => 'Medium', 'technician' => 'Andi Wijaya', 'finished_at' => '2025-02-18 15:20', 'duration' => '1j 40m'],
+            ['code' => 'TKT-20250219-0004', 'title' => 'Perbaikan PC Lab 2', 'category' => 'Hardware/PC/Laptop', 'priority' => 'Urgent', 'technician' => 'Budi Santoso', 'finished_at' => '2025-02-19 13:45', 'duration' => '2j 10m'],
+            ['code' => 'TKT-20250218-0002', 'title' => 'Install Ulang Windows', 'category' => 'Software/Aplikasi', 'priority' => 'Medium', 'technician' => 'Andi Wijaya', 'finished_at' => '2025-02-18 15:20', 'duration' => '1j 40m'],
         ];
 
-        $pdf = Pdf::loadView('reports.pdf', compact('completedTickets', 'type', 'periodLabel'))
+        $pdf = Pdf::loadView('reports.pdf', compact('completedTickets', 'periodLabel'))
                   ->setPaper('a4', 'landscape');
 
         // Jika ada parameter download=1, langsung unduh. Jika tidak, tampilkan di browser/iframe.

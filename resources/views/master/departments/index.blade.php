@@ -20,7 +20,6 @@
             <thead class="text-xs text-gray-700 uppercase bg-gray-100">
                 <tr>
                     <th class="px-4 py-3 rounded-tl-lg w-16">No</th>
-                    <th class="px-4 py-3">Kode</th>
                     <th class="px-4 py-3">Nama Departemen</th>
                     <th class="px-4 py-3 rounded-tr-lg text-center w-32">Aksi</th>
                 </tr>
@@ -28,16 +27,15 @@
             <tbody>
                 @php
                     $departments = $departments ?? [
-                        ['id' => 1, 'code' => 'IT', 'name' => 'IT Support'],
-                        ['id' => 2, 'code' => 'KEU', 'name' => 'Keuangan'],
-                        ['id' => 3, 'code' => 'HRD', 'name' => 'Human Resource Development'],
-                        ['id' => 4, 'code' => 'OPS', 'name' => 'Operasional'],
+                        ['id' => 1, 'name' => 'IT Support'],
+                        ['id' => 2, 'name' => 'Keuangan'],
+                        ['id' => 3, 'name' => 'Human Resource Development'],
+                        ['id' => 4, 'name' => 'Operasional'],
                     ];
                 @endphp
                 @foreach ($departments as $index => $department)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
                         <td class="px-4 py-3">{{ $index + 1 }}</td>
-                        <td class="px-4 py-3 font-semibold text-gray-800">{{ $department['code'] }}</td>
                         <td class="px-4 py-3 font-medium text-gray-900">{{ $department['name'] }}</td>
                         <td class="px-4 py-3 text-center space-x-1">
                             <button type="button" onclick="openModal()"
@@ -63,11 +61,6 @@
             </div>
             <form action="#" method="POST" class="space-y-4">
                 @csrf
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Kode Departemen</label>
-                    <input type="text" name="code" required placeholder="Contoh: IT"
-                        class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Departemen</label>
                     <input type="text" name="name" required placeholder="Contoh: IT Support"

@@ -49,9 +49,15 @@
                         ],
                         [
                             'id' => 4,
-                            'name' => 'Finish',
+                            'name' => 'Resolved',
                             'color' => 'bg-green-100 text-green-700',
-                            'description' => 'Tiket telah selesai ditangani.',
+                            'description' => 'Teknisi telah menyelesaikan perbaikan dan mengonfirmasi ke user.',
+                        ],
+                        [
+                            'id' => 5,
+                            'name' => 'Closed',
+                            'color' => 'bg-gray-800 text-white',
+                            'description' => 'Tiket ditutup (manual atau otomatis setelah 48 jam Resolved). Read-only.',
                         ],
                     ];
                 @endphp
@@ -100,7 +106,8 @@
                         <option value="bg-rose-100 text-rose-700">Merah (Open)</option>
                         <option value="bg-amber-100 text-amber-700">Kuning/Oranye (In Progress)</option>
                         <option value="bg-gray-200 text-gray-700">Abu-abu (Pending)</option>
-                        <option value="bg-green-100 text-green-700">Hijau (Finish)</option>
+                        <option value="bg-green-100 text-green-700">Hijau (Resolved)</option>
+                        <option value="bg-gray-800 text-white">Hitam (Closed)</option>
                         <option value="bg-blue-100 text-blue-700">Biru</option>
                     </select>
                 </div>

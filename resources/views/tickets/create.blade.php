@@ -5,7 +5,7 @@
 @section('content')
     <!-- Breadcrumb -->
     <div class="text-sm text-gray-600 mb-4">
-        <a href="{{ route('tickets.create') }}" class="hover:underline">Ticket</a>
+        <a href="{{ route('tickets.index') }}" class="hover:underline">Ticket</a>
         <span class="mx-1">&rarr;</span>
         <span class="font-medium text-gray-800">Buat Ticket Baru</span>
     </div>
@@ -26,9 +26,10 @@
                 <!-- Judul Kendala -->
                 <div>
                     <label for="title" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                        Judul Kendala <span class="text-red-500">*</span>
+                        Judul Permasalahan <span class="text-red-500">*</span>
+                        <span class="text-xs font-normal text-gray-500">(maks. 200 karakter)</span>
                     </label>
-                    <input type="text" id="title" name="title" value="{{ old('title') }}" required
+                    <input type="text" id="title" name="title" value="{{ old('title') }}" required maxlength="200"
                         placeholder="Contoh: PC Lab 2 tidak bisa menyala"
                         class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('title') border-red-500 @enderror">
                     @error('title')
@@ -55,10 +56,10 @@
 
                             {{-- Data sementara jika belum terhubung ke database --}}
                             @if (empty($categories))
-                                <option value="1">Hardware</option>
-                                <option value="2">Software</option>
-                                <option value="3">Network</option>
-                                <option value="4">Lainnya</option>
+                                <option value="1">Jaringan & Internet</option>
+                                <option value="2">Hardware/PC/Laptop</option>
+                                <option value="3">Software/Aplikasi</option>
+                                <option value="4">Printer/Scanner</option>
                             @endif
                         </select>
                         @error('category_id')
@@ -95,6 +96,17 @@
                     </div>
                 </div>
 
+                <!-- Panduan Prioritas -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-gray-700">
+                    <p class="font-semibold text-gray-800 mb-2"><i class="fa-solid fa-circle-info mr-1"></i> Panduan Tingkat Prioritas</p>
+                    <ul class="space-y-1.5">
+                        <li><span class="inline-block w-16 text-center bg-red-600 text-white rounded-full px-2 py-0.5 mr-2">Urgent</span>Layanan utama mati total / mengganggu banyak pengguna. Target selesai maks. 4 jam.</li>
+                        <li><span class="inline-block w-16 text-center bg-orange-500 text-white rounded-full px-2 py-0.5 mr-2">High</span>Pekerjaan terhambat berat, belum ada solusi sementara. Target maks. 8 jam.</li>
+                        <li><span class="inline-block w-16 text-center bg-amber-400 text-gray-900 rounded-full px-2 py-0.5 mr-2">Medium</span>Mengganggu sebagian pekerjaan, masih ada alternatif. Target maks. 24 jam.</li>
+                        <li><span class="inline-block w-16 text-center bg-blue-500 text-white rounded-full px-2 py-0.5 mr-2">Low</span>Permintaan ringan / tidak mendesak. Target maks. 48 jam.</li>
+                    </ul>
+                </div>
+
                 <!-- Deskripsi -->
                 <div>
                     <label for="description" class="block text-sm font-semibold text-gray-800 mb-1.5">
@@ -111,10 +123,9 @@
                 <!-- Lampiran Foto / Bukti -->
                 <div>
                     <label for="attachment" class="block text-sm font-semibold text-gray-800 mb-1.5">
-                        Lampiran Foto / Screenshot <span class="text-xs font-normal text-gray-500">(Opsional, maks.
-                            2MB)</span>
+                        Lampiran Bukti <span class="text-xs font-normal text-gray-500">(JPG/PNG, maks. 2 MB)</span>
                     </label>
-                    <input type="file" id="attachment" name="attachment" accept="image/*" onchange="previewImage(event)"
+                    <input type="file" id="attachment" name="attachment" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="previewImage(event)"
                         class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-300 rounded-xl bg-gray-50 cursor-pointer">
                     @error('attachment')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -152,12 +163,19 @@
             const preview = document.getElementById('imagePreview');
 
             if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                    alert('Lampiran harus berformat JPG/PNG dengan ukuran maks. 2 MB.');
+                    input.value = '';
+                    wrapper.classList.add('hidden');
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     preview.src = e.target.result;
                     wrapper.classList.remove('hidden');
                 };
-                reader.readAsDataURL(input.files[0]);
+                reader.readAsDataURL(file);
             } else {
                 wrapper.classList.add('hidden');
             }

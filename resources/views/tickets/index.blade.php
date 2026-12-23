@@ -16,12 +16,21 @@
         </a>
     </div>
 
-    <!-- Card Filter (Prioritas & Tanggal) -->
+    <!-- Filter Cepat Status -->
+    <div class="flex flex-wrap gap-2 mb-4" id="statusTabs">
+        @foreach (['' => 'Semua', 'Open' => 'Open', 'In Progress' => 'In Progress', 'Pending' => 'Pending', 'Resolved' => 'Resolved', 'Closed' => 'Closed'] as $value => $label)
+            <button type="button" data-status="{{ $value }}"
+                class="status-tab px-4 py-1.5 rounded-full text-sm font-medium border transition {{ $value === '' ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100' }}">
+                {{ $label }}
+            </button>
+        @endforeach
+    </div>
+
+    <!-- Card Filter (Prioritas, Kategori & Rentang Tanggal) -->
     <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-6 shadow-sm">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-            <!-- Filter Prioritas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
             <div>
-                <label for="filterPriority" class="block text-xs font-semibold text-gray-700 mb-1">Filter Prioritas</label>
+                <label for="filterPriority" class="block text-xs font-semibold text-gray-700 mb-1">Prioritas</label>
                 <select id="filterPriority"
                     class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">Semua Prioritas</option>
@@ -32,17 +41,33 @@
                 </select>
             </div>
 
-            <!-- Filter Tanggal -->
             <div>
-                <label for="filterDate" class="block text-xs font-semibold text-gray-700 mb-1">Filter Tanggal</label>
-                <input type="date" id="filterDate"
+                <label for="filterCategory" class="block text-xs font-semibold text-gray-700 mb-1">Kategori</label>
+                <select id="filterCategory"
+                    class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Kategori</option>
+                    <option value="Jaringan & Internet">Jaringan & Internet</option>
+                    <option value="Hardware/PC/Laptop">Hardware/PC/Laptop</option>
+                    <option value="Software/Aplikasi">Software/Aplikasi</option>
+                    <option value="Printer/Scanner">Printer/Scanner</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="filterDateFrom" class="block text-xs font-semibold text-gray-700 mb-1">Dari Tanggal</label>
+                <input type="date" id="filterDateFrom"
                     class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
-            <!-- Tombol Reset -->
+            <div>
+                <label for="filterDateTo" class="block text-xs font-semibold text-gray-700 mb-1">Sampai Tanggal</label>
+                <input type="date" id="filterDateTo"
+                    class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
             <div>
                 <button type="button" id="btnResetFilter"
-                    class="w-full md:w-auto px-4 py-2 bg-gray-200 text-gray-800 text-sm font-medium rounded-lg hover:bg-gray-300 transition">
+                    class="w-full px-4 py-2 bg-gray-200 text-gray-800 text-sm font-medium rounded-lg hover:bg-gray-300 transition">
                     <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
                 </button>
             </div>
@@ -67,42 +92,11 @@
             <tbody>
                 @php
                     $tickets = $tickets ?? [
-                        [
-                            'id' => 1,
-                            'code' => 'TKT-20250219-0004',
-                            'title' => 'Perbaikan PC',
-                            'category' => 'Hardware',
-                            'date' => '2025-02-19',
-                            'priority' => 'Urgent',
-                            'status' => 'Open',
-                        ],
-                        [
-                            'id' => 2,
-                            'code' => 'TKT-20250218-0003',
-                            'title' => 'Koneksi WiFi Putus',
-                            'category' => 'Network',
-                            'date' => '2025-02-18',
-                            'priority' => 'High',
-                            'status' => 'In Progress',
-                        ],
-                        [
-                            'id' => 3,
-                            'code' => 'TKT-20250218-0002',
-                            'title' => 'Install Ulang Windows',
-                            'category' => 'Software',
-                            'date' => '2025-02-18',
-                            'priority' => 'Medium',
-                            'status' => 'Pending',
-                        ],
-                        [
-                            'id' => 4,
-                            'code' => 'TKT-20250217-0001',
-                            'title' => 'Ganti Tinta Printer',
-                            'category' => 'Hardware',
-                            'date' => '2025-02-17',
-                            'priority' => 'Low',
-                            'status' => 'Finish',
-                        ],
+                        ['code' => 'TKT-20250219-0004', 'title' => 'Perbaikan PC Lab 2', 'category' => 'Hardware/PC/Laptop', 'date' => '2025-02-19', 'priority' => 'Urgent', 'status' => 'Open'],
+                        ['code' => 'TKT-20250218-0003', 'title' => 'Koneksi WiFi Putus', 'category' => 'Jaringan & Internet', 'date' => '2025-02-18', 'priority' => 'High', 'status' => 'In Progress'],
+                        ['code' => 'TKT-20250218-0002', 'title' => 'Install Ulang Windows', 'category' => 'Software/Aplikasi', 'date' => '2025-02-18', 'priority' => 'Medium', 'status' => 'Pending'],
+                        ['code' => 'TKT-20250217-0001', 'title' => 'Ganti Tinta Printer', 'category' => 'Printer/Scanner', 'date' => '2025-02-17', 'priority' => 'Low', 'status' => 'Resolved'],
+                        ['code' => 'TKT-20250215-0001', 'title' => 'Scanner Tidak Terdeteksi', 'category' => 'Printer/Scanner', 'date' => '2025-02-15', 'priority' => 'Medium', 'status' => 'Closed'],
                     ];
                 @endphp
 
@@ -132,7 +126,8 @@
                                     'Open' => 'bg-rose-100 text-rose-700',
                                     'In Progress' => 'bg-amber-100 text-amber-700',
                                     'Pending' => 'bg-gray-200 text-gray-700',
-                                    'Finish' => 'bg-green-100 text-green-700',
+                                    'Resolved' => 'bg-green-100 text-green-700',
+                                    'Closed' => 'bg-gray-800 text-white',
                                     default => 'bg-gray-100 text-gray-700',
                                 };
                             @endphp
@@ -141,7 +136,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 text-center">
-                            <a href="{{ route('tickets.show', $ticket['id']) }}"
+                            <a href="{{ route('tickets.show', $ticket['code']) }}"
                                 class="inline-flex items-center gap-1.5 bg-black text-white text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-gray-800 transition">
                                 <i class="fa-solid fa-eye"></i>
                                 <span>View</span>
@@ -184,24 +179,48 @@
                 ]
             });
 
-            // Filter berdasarkan kolom Prioritas (index kolom ke-5)
+            // Filter kolom: Kategori (3), Prioritas (5), Status (6) - exact match via regex
+            const exact = (v) => v ? '^' + $.fn.dataTable.util.escapeRegex(v) + '$' : '';
+
             $('#filterPriority').on('change', function() {
-                const val = $(this).val();
-                table.column(5).search(val).draw();
+                table.column(5).search(exact($(this).val()), true, false).draw();
             });
 
-            // Filter berdasarkan kolom Tanggal (index kolom ke-4)
-            $('#filterDate').on('change', function() {
-                const val = $(this).val(); // Format YYYY-MM-DD
-                table.column(4).search(val).draw();
+            $('#filterCategory').on('change', function() {
+                table.column(3).search(exact($(this).val()), true, false).draw();
+            });
+
+            // Filter rentang tanggal (kolom Tanggal, index 4, format YYYY-MM-DD)
+            $.fn.dataTable.ext.search.push(function(settings, data) {
+                if (settings.nTable.id !== 'ticketsTable') return true;
+                const from = $('#filterDateFrom').val();
+                const to = $('#filterDateTo').val();
+                const date = data[4];
+                if (from && date < from) return false;
+                if (to && date > to) return false;
+                return true;
+            });
+            $('#filterDateFrom, #filterDateTo').on('change', function() {
+                table.draw();
+            });
+
+            // Tab filter cepat status
+            function setActiveTab(btn) {
+                $('.status-tab').removeClass('bg-blue-600 text-white border-blue-600')
+                    .addClass('bg-white text-gray-700 border-gray-300');
+                $(btn).removeClass('bg-white text-gray-700 border-gray-300')
+                    .addClass('bg-blue-600 text-white border-blue-600');
+            }
+            $('.status-tab').on('click', function() {
+                setActiveTab(this);
+                table.column(6).search(exact($(this).data('status')), true, false).draw();
             });
 
             // Reset semua filter
             $('#btnResetFilter').on('click', function() {
-                $('#filterPriority').val('');
-                $('#filterDate').val('');
-                table.column(5).search('');
-                table.column(4).search('');
+                $('#filterPriority, #filterCategory, #filterDateFrom, #filterDateTo').val('');
+                setActiveTab($('.status-tab[data-status=""]'));
+                table.columns().search('');
                 table.search('').draw();
             });
         });

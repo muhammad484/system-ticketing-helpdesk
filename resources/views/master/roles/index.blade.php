@@ -37,7 +37,7 @@
                             'id' => 2,
                             'name' => 'Teknisi',
                             'description' =>
-                                'Menangani tiket, mengubah status menjadi In Progress, Pending, atau Finish.',
+                                'Menangani tiket, mengubah status menjadi In Progress, Pending, atau Resolved.',
                         ],
                         [
                             'id' => 3,
