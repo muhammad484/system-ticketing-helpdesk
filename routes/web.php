@@ -4,6 +4,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Barryvdh\DomPDF\Facade\Pdf;
 
+Route::view('/login', 'auth.login');
+Route::post('/logout', function () {
+    return redirect('/login');
+})->name('logout');
+
 Route::get('/', function () {
     return view('dashboard');
 });
@@ -54,4 +59,17 @@ Route::prefix('master')->name('master.')->group(function () {
     Route::view('/categories', 'master.categories.index')->name('categories.index');
     Route::view('/departments', 'master.departments.index')->name('departments.index');
     Route::view('/statuses', 'master.statuses.index')->name('statuses.index');
+});
+
+// Route Menu Setting
+Route::prefix('settings')->name('settings.')->group(function () {
+    Route::view('/', 'settings.index')->name('index');
+
+    Route::put('/profile', function () {
+        return back()->with('success', 'Profil berhasil diperbarui!');
+    })->name('profile');
+
+    Route::put('/password', function () {
+        return back()->with('success', 'Password berhasil diperbarui!');
+    })->name('password');
 });

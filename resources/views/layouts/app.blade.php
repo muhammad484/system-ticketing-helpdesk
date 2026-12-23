@@ -33,6 +33,44 @@
         </div>
     </div>
 
+    <!-- Modal Konfirmasi Logout -->
+    <div id="logoutModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl text-center">
+            <!-- Ikon Peringatan -->
+            <div
+                class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-900 mb-1">Konfirmasi Logout</h3>
+            <p class="text-sm text-gray-600 mb-6">Apakah Anda yakin ingin keluar dari aplikasi Tolong Aku?</p>
+
+            <div class="flex items-center justify-center gap-3">
+                <button type="button" onclick="closeLogoutModal()"
+                    class="flex-1 px-4 py-2.5 bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl hover:bg-gray-300 transition">
+                    Batal
+                </button>
+                <form action="{{ url('/logout') }}" method="POST" class="flex-1">
+                    @csrf
+                    <button type="submit"
+                        class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition">
+                        Ya, Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() {
+            document.getElementById('logoutModal').classList.remove('hidden');
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').classList.add('hidden');
+        }
+    </script>
+
     @stack('scripts')
 </body>
 

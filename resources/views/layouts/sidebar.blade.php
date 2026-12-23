@@ -62,14 +62,13 @@
             <i class="fa-solid fa-gear w-5 text-center"></i>
             <span>Setting</span>
         </a>
-        <form action="{{ url('/logout') }}" method="POST">
-            @csrf
-            <button type="submit"
-                class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-800 hover:bg-red-50 hover:text-red-600 font-medium transition">
-                <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
-                <span>Logout</span>
-            </button>
-        </form>
+
+        <!-- Tombol Trigger Modal Logout -->
+        <button type="button" onclick="openLogoutModal()"
+            class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-800 hover:bg-red-50 hover:text-red-600 font-medium transition">
+            <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+            <span>Logout</span>
+        </button>
     </div>
 </aside>
 
