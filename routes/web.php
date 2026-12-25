@@ -1,74 +1,79 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Master;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TicketAssignmentController;
+use App\Http\Controllers\TicketCommentController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TicketStatusController;
+use App\Models\Role;
 use Illuminate\Support\Facades\Route;
-use Barryvdh\DomPDF\Facade\Pdf;
 
-Route::view('/login', 'auth.login');
-Route::post('/logout', function () {
-    return redirect('/login');
-})->name('logout');
+// Autentikasi (FR-01) dan demo login (FR-02)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:20,1')->name('login.store');
+    Route::post('/login/demo/{role}', [LoginController::class, 'demo'])->name('login.demo');
 
-Route::get('/', function () {
-    return view('dashboard');
+    // Reset password via email (FR-14)
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 });
 
-// Route Menu Ticket
-Route::prefix('tickets')->name('tickets.')->group(function () {
-    Route::view('/', 'tickets.index')->name('index');
-    Route::view('/create', 'tickets.create')->name('create');
-    
-    // Sementara untuk testing submit sebelum ada TicketController
-    Route::post('/', function () {
-        return redirect()->route('tickets.index')->with('success', 'Ticket berhasil dibuat!');
-    })->name('store');
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::view('/{id}', 'tickets.show')->name('show');
-});
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::prefix('reports')->name('reports.')->group(function () {
-    Route::view('/', 'reports.index')->name('index');
+    // Tiket: akses per tiket diatur TicketPolicy
+    Route::prefix('tickets')->name('tickets.')->group(function () {
+        Route::get('/', [TicketController::class, 'index'])->name('index');
+        Route::get('/create', [TicketController::class, 'create'])->name('create');
+        Route::post('/', [TicketController::class, 'store'])->name('store');
+        Route::get('/{ticket}', [TicketController::class, 'show'])->name('show');
 
-    Route::get('/export-pdf', function (Request $request) {
-        $start = \Carbon\Carbon::parse($request->get('start', date('Y-m-01')));
-        $end = \Carbon\Carbon::parse($request->get('end', date('Y-m-d')));
-        $periodLabel = $start->translatedFormat('d F Y') . ' - ' . $end->translatedFormat('d F Y');
+        Route::patch('/{ticket}/status', [TicketStatusController::class, 'update'])->name('status.update');
+        Route::patch('/{ticket}/assignee', [TicketAssignmentController::class, 'update'])->name('assignee.update');
+        Route::post('/{ticket}/take-over', [TicketAssignmentController::class, 'takeOver'])->name('take-over');
+        Route::post('/{ticket}/comments', [TicketCommentController::class, 'store'])->name('comments.store');
+    });
 
-        $completedTickets = [
-            ['code' => 'TKT-20250219-0004', 'title' => 'Perbaikan PC Lab 2', 'category' => 'Hardware/PC/Laptop', 'priority' => 'Urgent', 'technician' => 'Budi Santoso', 'finished_at' => '2025-02-19 13:45', 'duration' => '2j 10m'],
-            ['code' => 'TKT-20250218-0002', 'title' => 'Install Ulang Windows', 'category' => 'Software/Aplikasi', 'priority' => 'Medium', 'technician' => 'Andi Wijaya', 'finished_at' => '2025-02-18 15:20', 'duration' => '1j 40m'],
-        ];
+    // Notifikasi (lonceng di sidebar)
+    Route::prefix('notifications')->name('notifications.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('mark-all-read');
+        Route::post('/{notification}/read', [NotificationController::class, 'read'])->name('read');
+    });
 
-        $pdf = Pdf::loadView('reports.pdf', compact('completedTickets', 'periodLabel'))
-                  ->setPaper('a4', 'landscape');
+    // Setting profil (semua role)
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::get('/', [SettingController::class, 'index'])->name('index');
+        Route::put('/profile', [SettingController::class, 'updateProfile'])->name('profile');
+        Route::put('/password', [SettingController::class, 'updatePassword'])->name('password');
+    });
 
-        // Jika ada parameter download=1, langsung unduh. Jika tidak, tampilkan di browser/iframe.
-        if ($request->boolean('download')) {
-            return $pdf->download('laporan-rekap-tiket.pdf');
-        }
+    // Khusus Admin: laporan dan master data
+    Route::middleware('role:'.Role::ADMIN)->group(function () {
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('/', [ReportController::class, 'index'])->name('index');
+            Route::get('/export-pdf', [ReportController::class, 'exportPdf'])->name('export.pdf');
+        });
 
-        return $pdf->stream('laporan-rekap-tiket.pdf');
-    })->name('export.pdf');
-});
+        Route::prefix('master')->name('master.')->group(function () {
+            $only = ['index', 'store', 'update', 'destroy'];
 
-// Route Menu Master
-Route::prefix('master')->name('master.')->group(function () {
-    Route::view('/users', 'master.users.index')->name('users.index');
-    Route::view('/roles', 'master.roles.index')->name('roles.index');
-    Route::view('/categories', 'master.categories.index')->name('categories.index');
-    Route::view('/departments', 'master.departments.index')->name('departments.index');
-    Route::view('/statuses', 'master.statuses.index')->name('statuses.index');
-});
-
-// Route Menu Setting
-Route::prefix('settings')->name('settings.')->group(function () {
-    Route::view('/', 'settings.index')->name('index');
-
-    Route::put('/profile', function () {
-        return back()->with('success', 'Profil berhasil diperbarui!');
-    })->name('profile');
-
-    Route::put('/password', function () {
-        return back()->with('success', 'Password berhasil diperbarui!');
-    })->name('password');
+            Route::resource('users', Master\UserController::class)->only($only);
+            Route::resource('roles', Master\RoleController::class)->only($only);
+            Route::resource('departments', Master\DepartmentController::class)->only($only);
+            Route::resource('categories', Master\CategoryController::class)->only($only);
+            Route::resource('statuses', Master\StatusController::class)->only($only);
+        });
+    });
 });
