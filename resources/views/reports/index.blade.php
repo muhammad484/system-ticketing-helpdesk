@@ -48,11 +48,11 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-green-500 text-white rounded-2xl p-5 shadow-sm">
             <p class="text-xs uppercase tracking-wider opacity-90">Total Tiket Selesai</p>
-            <p class="text-3xl font-bold mt-1">{{ $summary['total_finished'] ?? 12 }}</p>
+            <p class="text-3xl font-bold mt-1">{{ $summary['total_finished'] }}</p>
         </div>
         <div class="bg-blue-500 text-white rounded-2xl p-5 shadow-sm">
             <p class="text-xs uppercase tracking-wider opacity-90">Rata-rata Waktu Penyelesaian</p>
-            <p class="text-3xl font-bold mt-1">{{ $summary['avg_resolution'] ?? '2j 15m' }}</p>
+            <p class="text-3xl font-bold mt-1">{{ $summary['avg_resolution'] }}</p>
         </div>
         <div class="bg-indigo-500 text-white rounded-2xl p-5 shadow-sm">
             <p class="text-xs uppercase tracking-wider opacity-90">Periode Laporan</p>
@@ -81,38 +81,6 @@
                 </tr>
             </thead>
             <tbody>
-                @php
-                    $completedTickets = $completedTickets ?? [
-                        [
-                            'code' => 'TKT-20250219-0004',
-                            'title' => 'Perbaikan PC Lab 2',
-                            'category' => 'Hardware/PC/Laptop',
-                            'priority' => 'Urgent',
-                            'technician' => 'Budi Santoso',
-                            'finished_at' => '2025-02-19 13:45',
-                            'duration' => '2j 10m',
-                        ],
-                        [
-                            'code' => 'TKT-20250218-0002',
-                            'title' => 'Install Ulang Windows',
-                            'category' => 'Software/Aplikasi',
-                            'priority' => 'Medium',
-                            'technician' => 'Andi Wijaya',
-                            'finished_at' => '2025-02-18 15:20',
-                            'duration' => '1j 40m',
-                        ],
-                        [
-                            'code' => 'TKT-20250217-0001',
-                            'title' => 'Ganti Tinta Printer',
-                            'category' => 'Hardware/PC/Laptop',
-                            'priority' => 'Low',
-                            'technician' => 'Budi Santoso',
-                            'finished_at' => '2025-02-17 10:15',
-                            'duration' => '0j 35m',
-                        ],
-                    ];
-                @endphp
-
                 @foreach ($completedTickets as $index => $item)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
                         <td class="px-4 py-3">{{ $index + 1 }}</td>

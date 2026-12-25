@@ -25,6 +25,32 @@
 
             <!-- Hanya area ini yang bisa di-scroll -->
             <main class="flex-1 p-6 overflow-y-auto">
+                <!-- Alert (FR-13): flash sukses/gagal & ringkasan error validasi -->
+                @if (session('success'))
+                    <div class="mb-4 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                        role="status">
+                        <i class="fa-solid fa-circle-check mt-0.5"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                        role="alert">
+                        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
+                @if ($errors->any())
+                    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                        <p class="font-semibold mb-1"><i class="fa-solid fa-circle-exclamation mr-1"></i> Periksa kembali isian Anda:</p>
+                        <ul class="list-disc pl-5 space-y-0.5">
+                            @foreach ($errors->all() as $message)
+                                <li>{{ $message }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 @yield('content')
 
                 <!-- Footer -->
@@ -50,7 +76,7 @@
                     class="flex-1 px-4 py-2.5 bg-gray-200 text-gray-800 text-sm font-semibold rounded-xl hover:bg-gray-300 transition">
                     Batal
                 </button>
-                <form action="{{ url('/logout') }}" method="POST" class="flex-1">
+                <form action="{{ route('logout') }}" method="POST" class="flex-1">
                     @csrf
                     <button type="submit"
                         class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition">

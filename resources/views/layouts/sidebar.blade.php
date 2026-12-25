@@ -1,39 +1,6 @@
         @php
-            // Data notifikasi sementara (nanti bisa diganti dari database)
-            $notifications = $notifications ?? [
-                [
-                    'id' => 1,
-                    'title' => 'Tiket Baru Masuk',
-                    'message' => '#TKT-20250219-0004 - Perbaikan PC Lab 2',
-                    'time' => '5 menit yang lalu',
-                    'url' => url('/tickets/TKT-20250219-0004'),
-                    'is_read' => false,
-                ],
-                [
-                    'id' => 2,
-                    'title' => 'Komentar Baru',
-                    'message' => 'Budi Santoso membalas diskusi pada tiket #TKT-20250219-0004',
-                    'time' => '25 menit yang lalu',
-                    'url' => url('/tickets/TKT-20250219-0004'),
-                    'is_read' => false,
-                ],
-                [
-                    'id' => 3,
-                    'title' => 'Status Tiket Diperbarui',
-                    'message' => '#TKT-20250218-0002 telah diubah menjadi In Progress',
-                    'time' => '2 jam yang lalu',
-                    'url' => url('/tickets/TKT-20250219-0004'),
-                    'is_read' => true,
-                ],
-                [
-                    'id' => 4,
-                    'title' => 'Tiket Selesai',
-                    'message' => '#TKT-20250217-0001 - Ganti Tinta Printer telah selesai',
-                    'time' => '1 hari yang lalu',
-                    'url' => url('/tickets/TKT-20250219-0004'),
-                    'is_read' => true,
-                ],
-            ];
+            // $notifications disediakan View Composer (AppServiceProvider).
+            $notifications = $notifications ?? [];
 
             $unreadNotifications = collect($notifications)->where('is_read', false);
             $readNotifications = collect($notifications)->where('is_read', true);
@@ -53,6 +20,7 @@
             <i class="fa-solid fa-ticket w-5 text-center"></i>
             <span>Ticket</span>
         </a>
+        @if (auth()->user()?->isAdmin())
         <a href="{{ url('/reports') }}"
             class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-gray-800 hover:bg-gray-100 font-medium {{ request()->is('reports*') ? 'bg-gray-100 font-semibold' : '' }}">
             <i class="fa-solid fa-cloud-arrow-down w-5 text-center"></i>
@@ -94,6 +62,7 @@
                 </a>
             </div>
         </div>
+        @endif
     </nav>
 
     <!-- Menu Bawah -->
@@ -129,10 +98,12 @@
                             </span>
                         @endif
                     </h3>
-                    <button type="button" onclick="markAllRead()"
-                        class="text-xs text-blue-600 hover:underline font-medium">
-                        Tandai semua dibaca
-                    </button>
+                    <form id="markAllReadForm" action="{{ route('notifications.mark-all-read') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="text-xs text-blue-600 hover:underline font-medium">
+                            Tandai semua dibaca
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Tab Filter (Belum Dibaca / Sudah Dibaca) -->
@@ -150,15 +121,17 @@
                 <!-- List Notifikasi Belum Dibaca -->
                 <div id="notifListUnread" class="max-h-72 overflow-y-auto divide-y divide-gray-100">
                     @forelse ($unreadNotifications as $notif)
-                        <a href="{{ $notif['url'] }}"
-                            class="flex items-start gap-3 px-4 py-3 bg-blue-50/50 hover:bg-blue-50 transition">
+                        <form action="{{ $notif['url'] }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full text-left flex items-start gap-3 px-4 py-3 bg-blue-50/50 hover:bg-blue-50 transition">
                             <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-blue-600 shrink-0"></span>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs font-bold text-gray-900">{{ $notif['title'] }}</p>
                                 <p class="text-xs text-gray-600 mt-0.5 line-clamp-2">{{ $notif['message'] }}</p>
                                 <p class="text-[11px] text-gray-400 mt-1">{{ $notif['time'] }}</p>
                             </div>
-                        </a>
+                            </button>
+                        </form>
                     @empty
                         <div class="px-4 py-8 text-center text-xs text-gray-500">
                             Tidak ada notifikasi baru.
@@ -169,15 +142,17 @@
                 <!-- List Notifikasi Sudah Dibaca -->
                 <div id="notifListRead" class="hidden max-h-72 overflow-y-auto divide-y divide-gray-100">
                     @forelse ($readNotifications as $notif)
-                        <a href="{{ $notif['url'] }}"
-                            class="flex items-start gap-3 px-4 py-3 bg-white hover:bg-gray-50 transition">
+                        <form action="{{ $notif['url'] }}" method="POST">
+                            @csrf
+                            <button type="submit" class="w-full text-left flex items-start gap-3 px-4 py-3 bg-white hover:bg-gray-50 transition">
                             <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-gray-300 shrink-0"></span>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs font-semibold text-gray-700">{{ $notif['title'] }}</p>
                                 <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $notif['message'] }}</p>
                                 <p class="text-[11px] text-gray-400 mt-1">{{ $notif['time'] }}</p>
                             </div>
-                        </a>
+                            </button>
+                        </form>
                     @empty
                         <div class="px-4 py-8 text-center text-xs text-gray-500">
                             Belum ada notifikasi yang dibaca.
@@ -235,11 +210,6 @@
             tabUnread.className =
                 'flex-1 py-2.5 text-center border-b-2 border-transparent text-gray-500 hover:text-gray-800 transition';
         }
-    }
-
-    function markAllRead() {
-        // Placeholder untuk nanti disambungkan ke route POST /notifications/mark-all-read
-        alert('Semua notifikasi ditandai sudah dibaca.');
     }
 
     // Tutup dropdown otomatis jika klik di luar area notifikasi

@@ -19,56 +19,38 @@
         <table id="masterTable" class="w-full text-sm text-left text-gray-700">
             <thead class="text-xs text-gray-700 uppercase bg-gray-100">
                 <tr>
-                    <th class="px-4 py-3 rounded-tl-lg">No</th>
+                    <th class="px-4 py-3 rounded-tl-lg w-16">No</th>
                     <th class="px-4 py-3">Nama</th>
-                    <th class="px-4 py-3">Email / Username</th>
+                    <th class="px-4 py-3">Email</th>
                     <th class="px-4 py-3">Role</th>
                     <th class="px-4 py-3">Departemen</th>
-                    <th class="px-4 py-3 rounded-tr-lg text-center">Aksi</th>
+                    <th class="px-4 py-3 rounded-tr-lg text-center w-32">Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @php
-                    $users = $users ?? [
-                        [
-                            'id' => 1,
-                            'name' => 'Andi Purnama',
-                            'email' => 'andi@company.com',
-                            'role' => 'User',
-                            'department' => 'Keuangan',
-                        ],
-                        [
-                            'id' => 2,
-                            'name' => 'Budi Santoso',
-                            'email' => 'budi@company.com',
-                            'role' => 'Teknisi',
-                            'department' => 'IT Support',
-                        ],
-                        [
-                            'id' => 3,
-                            'name' => 'Admin Utama',
-                            'email' => 'admin@company.com',
-                            'role' => 'Admin',
-                            'department' => 'IT Support',
-                        ],
-                    ];
-                @endphp
-                @foreach ($users as $index => $user)
+                @foreach ($records as $record)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="px-4 py-3">{{ $index + 1 }}</td>
-                        <td class="px-4 py-3 font-medium text-gray-900">{{ $user['name'] }}</td>
-                        <td class="px-4 py-3">{{ $user['email'] }}</td>
+                        <td class="px-4 py-3">{{ $loop->iteration }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ $record->name }}</td>
+                        <td class="px-4 py-3">{{ $record->email }}</td>
                         <td class="px-4 py-3"><span
-                                class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{{ $user['role'] }}</span>
+                                class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{{ $record->role->role }}</span>
                         </td>
-                        <td class="px-4 py-3">{{ $user['department'] }}</td>
-                        <td class="px-4 py-3 text-center space-x-1">
-                            <button type="button" onclick="openModal()"
-                                class="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-xs hover:bg-amber-600"><i
-                                    class="fa-solid fa-pen"></i></button>
-                            <button type="button"
-                                class="px-2.5 py-1 bg-red-600 text-white rounded-lg text-xs hover:bg-red-700"><i
-                                    class="fa-solid fa-trash"></i></button>
+                        <td class="px-4 py-3">{{ $record->department->department }}</td>
+                        <td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">
+                            @include('master._actions', [
+                                'updateUrl' => route('master.users.update', $record),
+                                'destroyUrl' => route('master.users.destroy', $record),
+                                'fields' => [
+                                    'name' => $record->name,
+                                    'email' => $record->email,
+                                    'role_id' => $record->role_id,
+                                    'department_id' => $record->department_id,
+                                ],
+                                'label' => $record->name,
+                                // Akun yang sedang login tidak boleh dihapus/diubah rolenya dari sini.
+                                'locked' => $record->is(auth()->user()),
+                            ])
                         </td>
                     </tr>
                 @endforeach
@@ -80,45 +62,49 @@
     <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-200">
-                <h3 class="text-lg font-bold text-gray-900">Form User</h3>
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Form User</h3>
                 <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-800"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
-            <form action="#" method="POST" class="space-y-4">
+            <form id="masterForm" action="{{ route('master.users.store') }}" method="POST" class="space-y-4"
+                data-store-url="{{ route('master.users.store') }}" data-title="User">
                 @csrf
+                <input type="hidden" name="_method" value="PUT" id="formMethod" disabled>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" required
+                    <input type="text" name="name" required maxlength="100"
                         class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Email</label>
-                    <input type="email" name="email" required
+                    <input type="email" name="email" required maxlength="100"
                         class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold mb-1">Role</label>
-                        <select name="role_id"
+                        <select name="role_id" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="1">Admin</option>
-                            <option value="2">Teknisi</option>
-                            <option value="3">User</option>
+                            @foreach ($roles as $role)
+                                <option value="{{ $role->id_role }}">{{ $role->role }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold mb-1">Departemen</label>
-                        <select name="department_id"
+                        <select name="department_id" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm">
-                            <option value="1">IT Support</option>
-                            <option value="2">Keuangan</option>
-                            <option value="3">HRD</option>
+                            @foreach ($departments as $department)
+                                <option value="{{ $department->id_department }}">{{ $department->department }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Password</label>
-                    <input type="password" name="password"
+                    <label class="block text-xs font-semibold mb-1">Password
+                        <span class="font-normal text-gray-500">(min. 8 karakter; kosongkan saat edit jika tidak diubah)</span>
+                    </label>
+                    <input type="password" name="password" minlength="8" autocomplete="new-password"
                         class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
@@ -133,20 +119,5 @@
 @endsection
 
 @push('scripts')
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#masterTable').DataTable();
-        });
-
-        function openModal() {
-            document.getElementById('formModal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('formModal').classList.add('hidden');
-        }
-    </script>
+    @include('master._scripts')
 @endpush

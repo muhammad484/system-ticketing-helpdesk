@@ -21,29 +21,23 @@
                 <tr>
                     <th class="px-4 py-3 rounded-tl-lg w-16">No</th>
                     <th class="px-4 py-3">Nama Departemen</th>
+                    <th class="px-4 py-3">Jumlah User</th>
                     <th class="px-4 py-3 rounded-tr-lg text-center w-32">Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @php
-                    $departments = $departments ?? [
-                        ['id' => 1, 'name' => 'IT Support'],
-                        ['id' => 2, 'name' => 'Keuangan'],
-                        ['id' => 3, 'name' => 'Human Resource Development'],
-                        ['id' => 4, 'name' => 'Operasional'],
-                    ];
-                @endphp
-                @foreach ($departments as $index => $department)
+                @foreach ($records as $record)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="px-4 py-3">{{ $index + 1 }}</td>
-                        <td class="px-4 py-3 font-medium text-gray-900">{{ $department['name'] }}</td>
-                        <td class="px-4 py-3 text-center space-x-1">
-                            <button type="button" onclick="openModal()"
-                                class="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-xs hover:bg-amber-600"><i
-                                    class="fa-solid fa-pen"></i></button>
-                            <button type="button"
-                                class="px-2.5 py-1 bg-red-600 text-white rounded-lg text-xs hover:bg-red-700"><i
-                                    class="fa-solid fa-trash"></i></button>
+                        <td class="px-4 py-3">{{ $loop->iteration }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ $record->department }}</td>
+                        <td class="px-4 py-3">{{ $record->users_count }}</td>
+                        <td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">
+                            @include('master._actions', [
+                                'updateUrl' => route('master.departments.update', $record),
+                                'destroyUrl' => route('master.departments.destroy', $record),
+                                'fields' => ['name' => $record->department],
+                                'label' => $record->department,
+                            ])
                         </td>
                     </tr>
                 @endforeach
@@ -55,15 +49,17 @@
     <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-200">
-                <h3 class="text-lg font-bold text-gray-900">Form Departemen</h3>
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Form Departemen</h3>
                 <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-800"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
-            <form action="#" method="POST" class="space-y-4">
+            <form id="masterForm" action="{{ route('master.departments.store') }}" method="POST" class="space-y-4"
+                data-store-url="{{ route('master.departments.store') }}" data-title="Departemen">
                 @csrf
+                <input type="hidden" name="_method" value="PUT" id="formMethod" disabled>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Departemen</label>
-                    <input type="text" name="name" required placeholder="Contoh: IT Support"
+                    <input type="text" name="name" required maxlength="150" placeholder="Contoh: IT Support"
                         class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
@@ -78,20 +74,5 @@
 @endsection
 
 @push('scripts')
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#masterTable').DataTable();
-        });
-
-        function openModal() {
-            document.getElementById('formModal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('formModal').classList.add('hidden');
-        }
-    </script>
+    @include('master._scripts')
 @endpush

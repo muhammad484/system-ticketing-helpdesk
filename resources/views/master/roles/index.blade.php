@@ -21,43 +21,24 @@
                 <tr>
                     <th class="px-4 py-3 rounded-tl-lg w-16">No</th>
                     <th class="px-4 py-3">Nama Role</th>
-                    <th class="px-4 py-3">Keterangan</th>
+                    <th class="px-4 py-3">Jumlah User</th>
                     <th class="px-4 py-3 rounded-tr-lg text-center w-32">Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @php
-                    $roles = $roles ?? [
-                        [
-                            'id' => 1,
-                            'name' => 'Admin',
-                            'description' => 'Mengelola master data, user, laporan, dan seluruh tiket.',
-                        ],
-                        [
-                            'id' => 2,
-                            'name' => 'Teknisi',
-                            'description' =>
-                                'Menangani tiket, mengubah status menjadi In Progress, Pending, atau Resolved.',
-                        ],
-                        [
-                            'id' => 3,
-                            'name' => 'User',
-                            'description' => 'Membuat tiket laporan kendala dan memantau progres tiket miliknya.',
-                        ],
-                    ];
-                @endphp
-                @foreach ($roles as $index => $role)
+                @foreach ($records as $record)
                     <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="px-4 py-3">{{ $index + 1 }}</td>
-                        <td class="px-4 py-3 font-medium text-gray-900">{{ $role['name'] }}</td>
-                        <td class="px-4 py-3">{{ $role['description'] }}</td>
-                        <td class="px-4 py-3 text-center space-x-1">
-                            <button type="button" onclick="openModal()"
-                                class="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-xs hover:bg-amber-600"><i
-                                    class="fa-solid fa-pen"></i></button>
-                            <button type="button"
-                                class="px-2.5 py-1 bg-red-600 text-white rounded-lg text-xs hover:bg-red-700"><i
-                                    class="fa-solid fa-trash"></i></button>
+                        <td class="px-4 py-3">{{ $loop->iteration }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ $record->role }}</td>
+                        <td class="px-4 py-3">{{ $record->users_count }}</td>
+                        <td class="px-4 py-3 text-center space-x-1 whitespace-nowrap">
+                            @include('master._actions', [
+                                'updateUrl' => route('master.roles.update', $record),
+                                'destroyUrl' => route('master.roles.destroy', $record),
+                                'fields' => ['name' => $record->role],
+                                'label' => $record->role,
+                                'locked' => $record->isProtected(),
+                            ])
                         </td>
                     </tr>
                 @endforeach
@@ -69,21 +50,18 @@
     <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-200">
-                <h3 class="text-lg font-bold text-gray-900">Form Role</h3>
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">Form Role</h3>
                 <button type="button" onclick="closeModal()" class="text-gray-500 hover:text-gray-800"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
-            <form action="#" method="POST" class="space-y-4">
+            <form id="masterForm" action="{{ route('master.roles.store') }}" method="POST" class="space-y-4"
+                data-store-url="{{ route('master.roles.store') }}" data-title="Role">
                 @csrf
+                <input type="hidden" name="_method" value="PUT" id="formMethod" disabled>
                 <div>
                     <label class="block text-xs font-semibold mb-1">Nama Role</label>
-                    <input type="text" name="name" required placeholder="Contoh: Teknisi"
+                    <input type="text" name="name" required maxlength="100" placeholder="Contoh: Auditor"
                         class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1">Keterangan</label>
-                    <textarea name="description" rows="3" placeholder="Deskripsi singkat hak akses..."
-                        class="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
                     <button type="button" onclick="closeModal()"
@@ -97,20 +75,5 @@
 @endsection
 
 @push('scripts')
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#masterTable').DataTable();
-        });
-
-        function openModal() {
-            document.getElementById('formModal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('formModal').classList.add('hidden');
-        }
-    </script>
+    @include('master._scripts')
 @endpush

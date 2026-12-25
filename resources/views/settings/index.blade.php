@@ -9,17 +9,6 @@
         <p class="text-sm text-gray-600">Kelola informasi profil, keamanan kata sandi, dan preferensi akun Anda.</p>
     </div>
 
-    <!-- Alert Sukses (jika ada session success) -->
-    @if (session('success'))
-        <div
-            class="mb-5 px-4 py-3 rounded-xl bg-green-100 border border-green-300 text-green-800 text-sm flex items-center justify-between">
-            <span><i class="fa-solid fa-circle-check mr-2"></i>{{ session('success') }}</span>
-            <button type="button" onclick="this.parentElement.remove()" class="text-green-700 hover:text-green-900">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <!-- Kolom Kiri: Kartu Ringkasan Profil -->
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm text-center">
@@ -27,15 +16,15 @@
                 class="w-24 h-24 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold mx-auto mb-4">
                 <i class="fa-solid fa-user"></i>
             </div>
-            <h2 class="text-lg font-bold text-gray-900">{{ auth()->user()->name ?? 'Andi Purnama' }}</h2>
-            <p class="text-sm text-gray-500">{{ auth()->user()->email ?? 'andi@company.com' }}</p>
+            <h2 class="text-lg font-bold text-gray-900">{{ $user->name }}</h2>
+            <p class="text-sm text-gray-500">{{ $user->email }}</p>
 
             <div class="mt-4 flex justify-center gap-2">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
-                    {{ auth()->user()->role->name ?? 'IT Support' }}
+                    {{ $user->role->role }}
                 </span>
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                    {{ auth()->user()->department->name ?? 'Departemen IT' }}
+                    {{ $user->department->department }}
                 </span>
             </div>
 
@@ -45,8 +34,8 @@
                     <span class="font-semibold text-green-600">Aktif</span>
                 </div>
                 <div class="flex justify-between">
-                    <span>Terakhir Login</span>
-                    <span class="font-medium text-gray-800">{{ date('d M Y, H:i') }}</span>
+                    <span>Akun Dibuat</span>
+                    <span class="font-medium text-gray-800">{{ $user->created_at?->translatedFormat('d M Y') }}</span>
                 </div>
             </div>
         </div>
@@ -74,27 +63,26 @@
                     <div>
                         <label for="name" class="block text-sm font-semibold text-gray-800 mb-1">Nama Lengkap</label>
                         <input type="text" id="name" name="name"
-                            value="{{ old('name', auth()->user()->name ?? 'Andi Purnama') }}" required
+                            value="{{ old('name', $user->name) }}" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div>
-                        <label for="email" class="block text-sm font-semibold text-gray-800 mb-1">Email /
-                            Username</label>
+                        <label for="email" class="block text-sm font-semibold text-gray-800 mb-1">Email</label>
                         <input type="email" id="email" name="email"
-                            value="{{ old('email', auth()->user()->email ?? 'andi@company.com') }}" required
+                            value="{{ old('email', $user->email) }}" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-gray-800 mb-1">Role</label>
-                            <input type="text" value="{{ auth()->user()->role->name ?? 'IT Support' }}" disabled
+                            <input type="text" value="{{ $user->role->role }}" disabled
                                 class="w-full bg-gray-200/70 border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-600 cursor-not-allowed">
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-800 mb-1">Departemen</label>
-                            <input type="text" value="{{ auth()->user()->department->name ?? 'Departemen IT' }}"
+                            <input type="text" value="{{ $user->department->department }}"
                                 disabled
                                 class="w-full bg-gray-200/70 border border-gray-300 rounded-xl px-4 py-2.5 text-sm text-gray-600 cursor-not-allowed">
                         </div>
@@ -154,6 +142,13 @@
 
 @push('scripts')
     <script>
+        // Buka tab Password otomatis jika validasi password gagal.
+        document.addEventListener('DOMContentLoaded', () => {
+            @if ($errors->has('current_password') || $errors->has('new_password'))
+                switchTab('password');
+            @endif
+        });
+
         function switchTab(tab) {
             const isProfile = tab === 'profile';
 

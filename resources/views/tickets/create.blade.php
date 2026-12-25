@@ -46,21 +46,12 @@
                         </label>
                         <select id="category_id" name="category_id" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('category_id') border-red-500 @enderror">
-                            <option value="" disabled selected>Pilih Kategori</option>
-                            @foreach ($categories ?? [] as $category)
-                                <option value="{{ $category->id }}"
-                                    {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
+                            <option value="" disabled @selected(! old('category_id'))>Pilih Kategori</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id_categories }}" @selected(old('category_id') == $category->id_categories)>
+                                    {{ $category->categories }}
                                 </option>
                             @endforeach
-
-                            {{-- Data sementara jika belum terhubung ke database --}}
-                            @if (empty($categories))
-                                <option value="1">Jaringan & Internet</option>
-                                <option value="2">Hardware/PC/Laptop</option>
-                                <option value="3">Software/Aplikasi</option>
-                                <option value="4">Printer/Scanner</option>
-                            @endif
                         </select>
                         @error('category_id')
                             <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -74,21 +65,12 @@
                         </label>
                         <select id="priority_id" name="priority_id" required
                             class="w-full bg-gray-50 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 @error('priority_id') border-red-500 @enderror">
-                            <option value="" disabled selected>Pilih Prioritas</option>
-                            @foreach ($priorities ?? [] as $priority)
-                                <option value="{{ $priority->id }}"
-                                    {{ old('priority_id') == $priority->id ? 'selected' : '' }}>
-                                    {{ $priority->name }}
+                            <option value="" disabled @selected(! old('priority_id'))>Pilih Prioritas</option>
+                            @foreach ($priorities as $priority)
+                                <option value="{{ $priority->id_priority }}" @selected(old('priority_id') == $priority->id_priority)>
+                                    {{ $priority->priority }}
                                 </option>
                             @endforeach
-
-                            {{-- Data sementara jika belum terhubung ke database --}}
-                            @if (empty($priorities))
-                                <option value="1">Low</option>
-                                <option value="2">Medium</option>
-                                <option value="3">High</option>
-                                <option value="4">Urgent</option>
-                            @endif
                         </select>
                         @error('priority_id')
                             <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
