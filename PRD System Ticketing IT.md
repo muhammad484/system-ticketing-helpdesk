@@ -45,6 +45,7 @@ Aturan Otoritas Perubahan Status:
 1. Autentikasi & Fitur Demo Portofolio  
 - FR-01 (Login & Logout): autentikasi berbasi email dan katasandi dengan enkripsi standar (Bcrypt).  
 - FR-02 (One Click Demo Login): pada halaman login, tersedia 3 tombol pintas (Admin, IT Suport, & User) agar rekruter atau penguji langsung mencoba sistem tanpa registrasi manual.  
+- FR-14 (Reset Password via Email): pengguna yang lupa password dapat meminta tautan reset lewat email. Tautan berisi token sekali pakai yang disimpan ter-hash pada tabel password\_reset\_tokens dan kedaluwarsa dalam 60 menit. Respons permintaan selalu sama baik email terdaftar maupun tidak (mencegah penebakan akun), dan permintaan dibatasi (throttle).  
 2. Manajemen Tiket (Core CRUD)  
 - FR-03 (Pembuatan Tiket): form pembuatan tiket berisi:  
 1) Judul Permasalahan (Wajib, maks. 200 karakter)  
@@ -109,7 +110,7 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 | ----- | ----- | ----- |
 | id\_categories | Int (PK) |  |
 | categories | Varchar (100) |  |
-| description | Text  |  |
+| description | Text (Nullable) |  |
 
    
 
@@ -175,7 +176,7 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 | ----- | ----- | ----- |
 | Id\_ticket\_log | Bigint (PK) |  |
 | Ticket\_id | Bigint (FK) |  |
-| User\_id | Bigint (FK) |  |
+| User\_id | Bigint (FK, Nullable) | Null untuk aksi sistem (auto-close) |
 | Action | Varchar |  |
 | Created\_at | Timestamp |  |
 
@@ -208,8 +209,19 @@ Struktur tabel dirancang ternormalisasi (3NF) agar mudah dikembangkan dan dipres
 
    
 
+11. Tabel Password\_reset\_tokens
+
+| Kolom | Tipe Data | Keterangan |
+| ----- | ----- | ----- |
+| Email | Varchar (100) (PK) | Email user yang meminta reset password (sama dengan Users.Email) |
+| Token | Varchar (255) | Token reset yang sudah di-hash |
+| Created\_at | Timestamp (Nullable) | Waktu token dibuat; dipakai untuk menentukan kedaluwarsa |
+
+   
+
 7. Daftar Halaman Utama (Sitemap UI)  
 1. /login : halaman masuk (form login) bersih dilengkapi dengan tombol demo login untuk mengganti peran.  
+   /forgot-password & /reset-password/{token} : halaman permintaan dan pengaturan ulang password (FR-14), dapat diakses tanpa login.  
 2. /dashboard : (halaman utama) menampilkan ringkasan statistik, grafik distribusi katagori (admin/teknisi), serta daftar 5 tiket terbaru yang membutuhkan perhatian segera.  
 3. /tickets : daftar tiket yang berupa tampilan tabel dengan filter cepat (semua, open, In Progress, resolved, closed), indikator warna prioritas dan tombol untuk membuat ticket baru.  
 4. /tickets/create : form untuk membuat tiket baru dengan priview gambar sebelum diunggah.  

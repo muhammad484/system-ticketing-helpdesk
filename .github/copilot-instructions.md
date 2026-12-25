@@ -65,6 +65,7 @@ Aturan otoritas:
 | ---- | --------- |
 | FR-01 | Login/logout berbasis **email + password** (Bcrypt) |
 | FR-02 | **Demo login satu klik** (Admin, IT Support, User) di halaman login |
+| FR-14 | **Reset password via email**: token sekali pakai di `password_reset_tokens`, kedaluwarsa 60 menit, respons seragam untuk email tidak terdaftar |
 | FR-03 | Form tiket: judul (wajib, maks. 200 karakter), kategori, prioritas (+ panduan per level), deskripsi, lampiran JPG/PNG maks. 2 MB |
 | FR-04 | Kode tiket otomatis `TKT-YYYYMMDD-XXXX` (unik; XXXX urutan harian, zero-padded) |
 | FR-05 | Tabel interaktif: pencarian kata kunci, filter status, prioritas, kategori, dan **rentang tanggal** |
@@ -102,6 +103,9 @@ Catatan:
 
 - Penulisan `Tickett_code` pada PRD dianggap typo dan ditulis `ticket_code`. Nama lain tetap persis PRD.
 - `tickets.assigned_id` dan `tickets.user_id` sama-sama FK ke `users.id_user`.
+- `ticket_logs.user_id` nullable (aksi sistem), `categories.description` nullable. `password_reset_tokens` (PRD tabel 11) memakai skema standar Laravel dengan key `email`. Tabel `sessions`, `cache`, `jobs` adalah infrastruktur framework, bukan skema PRD.
+- Konstanta nilai master ada di model: `Role::ADMIN|IT_SUPPORT|USER`, `Status::OPEN|IN_PROGRESS|PENDING|RESOLVED|CLOSED`, `Priority::LOW|MEDIUM|HIGH|URGENT` (+ `Priority::SLA_HOURS`). Seeder wajib memakai nilai yang sama persis.
+- `User` **tidak** memakai trait `Notifiable`, karena `notifications()` adalah relasi ke model `Notification` buatan sendiri.
 - `users` hanya memiliki `created_at` (tanpa `updated_at`), dan `ticket_logs`/`ticket_comments` hanya `created_at`. Set `public $timestamps = false` dan isi `created_at` manual/`useCurrent()`, atau definisikan `UPDATED_AT = null` pada model.
 - **Jangan menambah kolom/tabel di luar PRD** tanpa konfirmasi (mis. "kode departemen"). Kolom `email_verified_at` bawaan Laravel tidak dipakai. `remember_token` **dipakai** (sudah ada di PRD).
 - `tickets.subject` adalah varchar(200) sesuai FR-03. Validasi `max:200` dan view (`maxlength="200"`) harus konsisten.
@@ -125,10 +129,14 @@ Route `/master/roles`, `/master/statuses`, dan `/settings` adalah **tambahan res
 
 ### Kondisi Proyek Saat Ini
 
-- **Fase 1 (Tampilan):** seluruh view Blade sudah dibuat dengan **data dummy**. Route masih berupa `Route::view` / closure sementara di [routes/web.php](../routes/web.php).
-- **Belum ada:** migration, model (selain `User`), controller, policy/middleware, seeder, autentikasi nyata, scheduler auto-close, dan notifikasi nyata.
-- View memakai placeholder `$role = $role ?? 'admin'` (nilai: `admin` | `it_support` | `user`) dan variabel dummy seperti `$tickets`, `$stats`, `$notifications`. Saat backend dibuat, **kirim data dari controller dengan nama variabel yang sama** lalu hapus fallback dummy.
-- Login saat ini masih memakai field `username`. Ubah ke **email** saat autentikasi diimplementasikan (FR-01) dan tambahkan demo login (FR-02).
+- **Tampilan:** seluruh view Blade sudah tersambung ke controller di [routes/web.php](../routes/web.php). Zona waktu aplikasi `Asia/Jakarta` (`APP_TIMEZONE`) dan locale Carbon `id`.
+- **Sudah ada (Fase 1 backend):** 11 migration skema PRD (`database/migrations/2026_12_25_*`, termasuk `password_reset_tokens`), model + relasi + factory untuk semua tabel, seeder lengkap (`DatabaseSeeder` memanggil Role, Priority, Status, Department, Category, User, Ticket), serta test skema dan seeder (`tests/Feature/TicketSchemaTest.php`, `tests/Feature/DatabaseSeederTest.php`).
+- **Akun demo (password `password`):** `admin@helpdesk.test` (Admin), `support@helpdesk.test` (IT Support), `user@helpdesk.test` (User); ditambah satu IT Support dan empat User lain. Jalankan `php artisan migrate:fresh --seed` untuk mereset data.
+- **Sudah ada (Fase 1-3 backend):** autentikasi email + demo login (`Auth\LoginController`, throttle 5x), middleware `role:` ([EnsureUserHasRole](../app/Http/Middleware/EnsureUserHasRole.php)), `TicketPolicy`, `TicketService` (buat tiket + kode unik, penugasan, ambil alih, transisi status, komentar, log, notifikasi), 14 Form Request, dan controller: `Dashboard`, `Ticket`, `TicketStatus`, `TicketAssignment`, `TicketComment`, `Notification`, `Report`, `Setting`, serta `Master\User|Role|Department|Category|Status`. Tabel `priority` sengaja tanpa controller (4 nilai tetap yang terikat SLA).
+- **Sudah ada (Fase 4 sebagian):** semua view tersambung ke controller (data nyata, bukan dummy), alert flash/validasi di layout, lonceng notifikasi lewat View Composer, command `tickets:auto-close` (FR-11) yang dijadwalkan `hourly()` di [routes/console.php](../routes/console.php). Di server, jalankan scheduler dengan cron `* * * * * php artisan schedule:run`.
+- **Belum ada:** README (screenshot + ERD), polishing responsif/aksesibilitas, dan paginasi server-side untuk halaman laporan (saat ini DataTables client-side karena dibatasi periode).
+- **Konvensi data controller ke view:** halaman daftar menerima `$records` (+ `$filters`, `$categories`, `$priorities`, dst.), halaman detail menerima `$record`, dan `$role` (`admin` | `it_support` | `user`) dikirim dari `User::roleKey()`. Kemampuan per tiket dikirim sebagai `$can` (`updateStatus`, `assign`, `takeOver`, `comment`) dari `TicketPolicy`; **jangan** menyimpulkan hak akses dari `$role` di view. Form memakai route bernama; field: tiket `title` (= kolom `subject`), komentar `comment`, penugasan `assigned_id`, status `status`, master `name` (dipetakan lewat `modelData()` di Form Request). Partial master data: `master/_actions` dan `master/_scripts`.
+- Reset password (FR-14) memakai `Auth\PasswordResetController` + broker `users`; `User` hanya memakai trait `RoutesNotifications` (bukan `Notifiable`) agar relasi `notifications()` tetap milik tabel PRD. Email memakai `MAIL_MAILER` (default `log`: tautan ada di `storage/logs/laravel.log`). Login memakai **email** (FR-01) dengan tombol demo login (FR-02) yang dikendalikan `config('helpdesk.demo_login.enabled')`; di production nonaktif kecuali `DEMO_LOGIN_ENABLED=true`. Lampiran disimpan di disk `public` (jalankan `php artisan storage:link`).
 
 ### Rencana Pengerjaan Bertahap (PRD Bagian 8)
 
